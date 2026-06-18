@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* ─── Google Fonts ─────────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400&display=swap');
+
+/* ─── Design tokens ────────────────────────────────────────────────────────── */
+:root {
+  --sakura-pink:      #FFB7C5;
+  --pearl-white:      #F8F4FF;
+  --celestial-violet: #C9B8FF;
+  --star-gold:        #FFE8A3;
+  --soft-cyan:        #A8F0FF;
+  --deep-cosmos:      #0D0A1E;
+  --deep-violet:      #2A1A2E;
+  --earth-rose:       #E8739A;
+  --cream-light:      #FDF6FF;
+  --mist-lavender:    #EDE7FF;
+}
+
+/* ─── Tailwind v4 theme mapping ────────────────────────────────────────────── */
+@theme {
+  --color-sakura-pink:      #FFB7C5;
+  --color-pearl-white:      #F8F4FF;
+  --color-celestial-violet: #C9B8FF;
+  --color-star-gold:        #FFE8A3;
+  --color-soft-cyan:        #A8F0FF;
+  --color-deep-cosmos:      #0D0A1E;
+  --color-deep-violet:      #2A1A2E;
+  --color-earth-rose:       #E8739A;
+  --color-cream-light:      #FDF6FF;
+  --color-mist-lavender:    #EDE7FF;
+
+  --font-display: 'Nunito', sans-serif;
+  --font-body:    'DM Sans', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+}
+
+/* ─── Resets ───────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: auto; /* Lenis handles smooth scroll */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--deep-cosmos);
+  color: var(--pearl-white);
+  overflow-x: hidden;
+}
+
+/* Utility classes for fonts */
+.font-display { font-family: var(--font-display); }
+.font-body    { font-family: var(--font-body); }
+.font-mono    { font-family: var(--font-mono); }
