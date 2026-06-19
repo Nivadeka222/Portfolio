@@ -1,170 +1,123 @@
-/**
- * NIVA PORTFOLIO — Framer Motion Variants
- * All reusable animation variants in one place.
- */
-import { EASE_CINEMATIC, EASE_SPRING, EASE_SMOOTH, DURATION, STAGGER } from './easing'
+// src/animations/variants.js
+// All Framer Motion variants used across the site.
+// Core easing: [0.22, 1, 0.36, 1] — used everywhere for cinematic feel.
 
-/* ── Fade Up — standard section element reveal ── */
+export const ease = [0.22, 1, 0.36, 1];
+
+// ─── Fade + slide up ──────────────────────────────────────────────────────────
 export const fadeUp = {
-  hidden:  { opacity: 0, y: 40 },
+  hidden: { opacity: 0, y: 28 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: DURATION.reveal, ease: EASE_CINEMATIC },
+    transition: { duration: 0.7, ease },
   },
-}
+};
 
-export const fadeUpSlow = {
-  hidden:  { opacity: 0, y: 60 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: DURATION.hero, ease: EASE_CINEMATIC },
-  },
-}
-
-/* ── Fade In — pure opacity ── */
+// ─── Fade in only ─────────────────────────────────────────────────────────────
 export const fadeIn = {
-  hidden:  { opacity: 0 },
+  hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { duration: DURATION.reveal, ease: EASE_SMOOTH },
+    transition: { duration: 0.7, ease },
   },
-}
+};
 
-/* ── Fade Left / Right ── */
+// ─── Fade + slide from left ───────────────────────────────────────────────────
 export const fadeLeft = {
-  hidden:  { opacity: 0, x: -40 },
+  hidden: { opacity: 0, x: -32 },
   visible: {
     opacity: 1,
     x: 0,
-    transition: { duration: DURATION.reveal, ease: EASE_CINEMATIC },
+    transition: { duration: 0.7, ease },
   },
-}
+};
 
+// ─── Fade + slide from right ──────────────────────────────────────────────────
 export const fadeRight = {
-  hidden:  { opacity: 0, x: 40 },
+  hidden: { opacity: 0, x: 32 },
   visible: {
     opacity: 1,
     x: 0,
-    transition: { duration: DURATION.reveal, ease: EASE_CINEMATIC },
+    transition: { duration: 0.7, ease },
   },
-}
+};
 
-/* ── Scale In ── */
-export const scaleIn = {
-  hidden:  { opacity: 0, scale: 0.85 },
+// ─── Stagger children container ──────────────────────────────────────────────
+export const staggerChildren = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.13,
+      delayChildren: 0.2,
+    },
+  },
+};
+
+// ─── Stagger children container (faster, for skill nodes) ────────────────────
+export const staggerFast = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.06,
+      delayChildren: 0.1,
+    },
+  },
+};
+
+// ─── Card reveal ──────────────────────────────────────────────────────────────
+export const cardReveal = {
+  hidden: { opacity: 0, y: 40, scale: 0.97 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.65, ease },
+  },
+};
+
+// ─── Scale pop (for achievement cards, tags) ──────────────────────────────────
+export const scalePop = {
+  hidden: { opacity: 0, scale: 0.85 },
   visible: {
     opacity: 1,
     scale: 1,
-    transition: { duration: DURATION.reveal, ease: EASE_SPRING },
+    transition: { duration: 0.5, ease },
   },
-}
+};
 
-/* ── Stagger Container ── */
-export const staggerContainer = (staggerChildren = STAGGER.normal, delayChildren = 0) => ({
-  hidden:  {},
-  visible: {
-    transition: { staggerChildren, delayChildren },
-  },
-})
-
-/* ── Stagger Item (used inside staggerContainer) ── */
-export const staggerItem = {
-  hidden:  { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: DURATION.reveal, ease: EASE_CINEMATIC },
-  },
-}
-
-/* ── Card Hover ── */
-export const cardHover = {
-  rest:  { scale: 1,    y: 0,   transition: { duration: DURATION.fast, ease: EASE_SMOOTH } },
-  hover: { scale: 1.03, y: -4,  transition: { duration: DURATION.fast, ease: EASE_SMOOTH } },
-}
-
-/* ── Button Hover ── */
-export const buttonHover = {
-  rest:  { scale: 1 },
-  hover: { scale: 1.05, transition: { duration: DURATION.instant, ease: EASE_SPRING } },
-  tap:   { scale: 0.97 },
-}
-
-/* ── Skill Node Hover ── */
-export const skillNodeHover = {
-  rest:  { scale: 1,    boxShadow: '0 0 0px rgba(255,183,197,0)' },
-  hover: {
-    scale: 1.15,
-    boxShadow: '0 0 30px rgba(255,183,197,0.5), 0 0 60px rgba(168,240,255,0.2)',
-    transition: { duration: DURATION.fast, ease: EASE_SPRING },
-  },
-}
-
-/* ── Hero Text stagger ── */
-export const heroContainer = {
-  hidden:  {},
-  visible: {
-    transition: { staggerChildren: STAGGER.wide, delayChildren: 0.3 },
-  },
-}
-
-export const heroWord = {
-  hidden:  { opacity: 0, y: 80, rotateX: -15 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    rotateX: 0,
-    transition: { duration: DURATION.hero, ease: EASE_CINEMATIC },
-  },
-}
-
-/* ── Timeline node ── */
+// ─── Timeline node reveal ────────────────────────────────────────────────────
 export const timelineNode = {
-  hidden:  { opacity: 0, x: -30, scale: 0.8 },
+  hidden: { opacity: 0, x: -20 },
   visible: {
     opacity: 1,
     x: 0,
-    scale: 1,
-    transition: { duration: DURATION.reveal, ease: EASE_SPRING },
+    transition: { duration: 0.6, ease },
   },
-}
+};
 
-/* ── Achievement card ── */
-export const achievementCard = {
-  hidden:  { opacity: 0, y: 40, scale: 0.9 },
+// ─── Hover scale (whileHover) ────────────────────────────────────────────────
+export const hoverScale = {
+  scale: 1.03,
+  transition: { duration: 0.25, ease },
+};
+
+// ─── Hover glow card (whileHover) ────────────────────────────────────────────
+export const hoverCard = {
+  scale: 1.025,
+  y: -4,
+  transition: { duration: 0.28, ease },
+};
+
+// ─── Tap (whileTap) ───────────────────────────────────────────────────────────
+export const tapScale = { scale: 0.97 };
+
+// ─── Section wrapper (whileInView default) ───────────────────────────────────
+export const sectionReveal = {
+  hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
     y: 0,
-    scale: 1,
-    transition: { duration: DURATION.reveal, ease: EASE_CINEMATIC },
+    transition: { duration: 0.8, ease },
   },
-}
-
-/* ── Nav link ── */
-export const navLink = {
-  rest:  { color: 'var(--color-text-muted)' },
-  hover: {
-    color: 'var(--sakura-pink)',
-    transition: { duration: DURATION.fast },
-  },
-}
-
-/* ── Intro text reveal ── */
-export const introText = {
-  hidden:  { opacity: 0, y: 30, filter: 'blur(8px)' },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: 'blur(0px)',
-    transition: { duration: DURATION.slow, ease: EASE_CINEMATIC },
-  },
-}
-
-export const introContainer = {
-  hidden:  {},
-  visible: {
-    transition: { staggerChildren: 0.2, delayChildren: 0.1 },
-  },
-}
+};

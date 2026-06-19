@@ -9,40 +9,15 @@ export function ScrollProvider({ children }) {
   const { introComplete } = useIntro()
 
   useEffect(() => {
-    // Create Lenis instance
-    const lenis = new Lenis({
-      lerp: 0.08,        // cinematic slow feel per spec
-      smoothWheel: true,
-    })
+    const lenis = new Lenis({ lerp: 0.08, smoothWheel: true })
     lenisRef.current = lenis
-
-    // RAF loop
     let rafId
-    function raf(time) {
-      lenis.raf(time)
-      rafId = requestAnimationFrame(raf)
-    }
-
-    if (introComplete) {
-      rafId = requestAnimationFrame(raf)
-    } else {
-      lenis.stop()
-    }
-
-    return () => {
-      cancelAnimationFrame(rafId)
-      lenis.destroy()
-      lenisRef.current = null
-    }
+    function raf(time) { lenis.raf(time); rafId = requestAnimationFrame(raf) }
+    if (introComplete) { rafId = requestAnimationFrame(raf) } else { lenis.stop() }
+    return () => { cancelAnimationFrame(rafId); lenis.destroy(); lenisRef.current = null }
   }, [introComplete])
 
-  return (
-    <ScrollContext.Provider value={lenisRef}>
-      {children}
-    </ScrollContext.Provider>
-  )
+  return <ScrollContext.Provider value={lenisRef}>{children}</ScrollContext.Provider>
 }
 
-export function useLenis() {
-  return useContext(ScrollContext)
-}
+export function useLenis() { return useContext(ScrollContext) }

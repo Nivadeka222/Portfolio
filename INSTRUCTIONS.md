@@ -526,40 +526,41 @@ Certifications: Python Essentials 1&2 (Cisco), Multi AI Agent Systems (DeepLearn
 
 ## 14. DAY-BY-DAY BUILD PLAN
 
-### DAY 1 — Foundation ✅ (DONE IF PACKAGES INSTALLED)
+### DAY 1 — Foundation ✅ COMPLETE
 - [x] Vite + React scaffold created
 - [x] All packages installed (R3F, Drei, Framer, GSAP, Lenis, Tailwind)
-- [ ] `tailwind.config.js` — add custom color tokens
-- [ ] `vite.config.js` — confirm setup
-- [ ] `index.html` — Google Fonts preload (Nunito 800, DM Sans 400/500, JetBrains Mono)
-- [ ] `src/styles/globals.css` — CSS variables, resets
-- [ ] `src/styles/animations.css` — keyframe library (float, petal-fall, glow-pulse)
-- [ ] `src/animations/variants.js` — all Framer Motion variants
-- [ ] `src/animations/easing.js` — custom curves
-- [ ] `src/data/skills.js` — full skills array
-- [ ] `src/data/projects.js` — 4 projects with all details
-- [ ] `src/data/achievements.js` — 6 achievements + 2 certs
-- [ ] `src/data/timeline.js` — 6 timeline events
-- [ ] `src/context/IntroContext.jsx`
-- [ ] `src/context/ScrollContext.jsx` (Lenis)
-- [ ] `src/main.jsx` — wrap with contexts
-- [ ] `src/App.jsx` — basic shell
-- [ ] `src/utils/cn.js` — Tailwind class merger
+- [x] `tailwind.config.js` — superseded by `@theme` block in `globals.css` (Tailwind v4 pattern)
+- [x] `vite.config.js` — confirmed, manualChunks fixed for rolldown build engine
+- [x] `index.html` — Google Fonts preload (Nunito 800, DM Sans 400/500, JetBrains Mono)
+- [x] `src/styles/globals.css` — CSS variables, resets, Tailwind v4 theme tokens
+- [x] `src/styles/animations.css` — keyframe library (float, petal-fall, glow-pulse)
+- [x] `src/animations/variants.js` — all Framer Motion variants
+- [x] `src/animations/easing.js` — custom curves
+- [x] `src/data/skills.js` — full skills array
+- [x] `src/data/projects.js` — 4 projects with all details
+- [x] `src/data/achievements.js` — 6 achievements + 2 certs
+- [x] `src/data/timeline.js` — 6 timeline events
+- [x] `src/context/IntroContext.jsx`
+- [x] `src/context/ScrollContext.jsx` (Lenis)
+- [x] `src/main.jsx` — wrap with contexts
+- [x] `src/App.jsx` — basic shell
+- [x] `src/utils/cn.js` — Tailwind class merger
 
-**End state:** Empty app runs, Tailwind works, contexts ready, data files complete.
+**End state:** Empty app runs, Tailwind works, contexts ready, data files complete. ✅ Verified with clean production build.
 
 ---
 
-### DAY 2 — Nova 3D Setup
-- [ ] `src/components/nova/NovaModel.jsx` — load nova_idle.glb, apply pink/white materials via meshStandardMaterial, play idle animation via useAnimations
-- [ ] `src/components/nova/WingsModel.jsx` — load wings.glb, slow rotation animation in useFrame, cyan emissive glow
-- [ ] `src/components/nova/NovaCanvas.jsx` — R3F Canvas with OrbitControls disabled, proper lighting (ambient + directional + pink point light), Nova + Wings composed together
-- [ ] Test Nova renders correctly at `localhost:5173` on a plain white page
-- [ ] Apply correct colors via R3F materials (NOT Blender — all in code)
-- [ ] Add emissive glow to wing cyan strips
-- [ ] Wing slow idle animation (gentle open/close rotation in useFrame)
+### DAY 2 — Nova 3D Setup ✅ COMPLETE
+- [x] `src/components/nova/NovaModel.jsx` — loads any Nova GLB, applies pearl-white/near-black materials via meshStandardMaterial, plays animation via useAnimations, uses SkeletonUtils.clone to preserve Mixamo bone bindings
+- [x] `src/components/nova/WingsModel.jsx` — built, but **wings removed from production scope** (see note below)
+- [x] `src/components/nova/NovaCanvas.jsx` — R3F Canvas, no OrbitControls, ambient + directional + pink/cyan point lights, Nova composed
+- [x] Nova renders correctly at `localhost:5173` on a plain white page
+- [x] Colors applied via R3F materials (NOT Blender — all in code)
+- [x] Idle breathing animation confirmed playing
 
-**End state:** Nova renders in browser, correct colors, idle animation playing, wings glowing.
+**Scope change:** Wings (`wings.glb`) could not be reliably posed open/closed as a separate rig relative to Nova's body — positioning and animation fought constantly and never seated correctly on her back. **Decision: ship Nova body-only for now.** `WingsModel.jsx` remains in the codebase unused in case the wing rig gets fixed later (e.g. exported as a proper child bone of Nova's armature instead of a standalone GLB).
+
+**End state:** Nova renders in browser, correct colors, idle animation playing. Wings deferred.
 
 ---
 
@@ -567,7 +568,7 @@ Certifications: Python Essentials 1&2 (Cisco), Multi AI Agent Systems (DeepLearn
 - [ ] `src/components/intro/IntroSequence.jsx` — master orchestrator
 - [ ] Scene 1: Black screen + star field (CSS) + pulsing center star (GSAP scale/opacity)
 - [ ] Scene 2: Star explosion — GSAP particle burst (3000 particles, gold + pink, scatter outward)
-- [ ] Scene 3: Particles converge inward → Nova GLB fades in (opacity 0→1) → wings unfurl
+- [ ] Scene 3: Particles converge inward → Nova GLB fades in (opacity 0→1). *(Wing unfurl step removed — wings deferred, see Day 2 note.)*
 - [ ] Scene 4: Background transitions to aurora gradient → petals begin falling → island fades in
 - [ ] Scene 5: nova_wave.glb plays → text fades in staggered → CTA button appears
 - [ ] Skip button: always visible top-right, skips to main content
@@ -722,7 +723,26 @@ Certifications: Python Essentials 1&2 (Cisco), Multi AI Agent Systems (DeepLearn
 
 ---
 
-## 16. HOW TO USE THIS FILE IN NEW CHATS
+## 16. CLAUDE BEHAVIOUR RULES
+
+- **Never assume the user's idea is technically feasible.** Always think critically before implementing. If an asset is too large, a technique won't work on web, or an approach will hurt performance — say so immediately with the reason and a real alternative.
+- **Always think about web performance first.** A 200MB video, 400MB GLB, or 4K texture is never acceptable as-is. Question it before writing a single line of code.
+- **Asset size targets:** Video bg ≤ 5MB (WebM loop), Hero GLB ≤ 8MB (Draco compressed), Textures ≤ 2K.
+- **The website must feel premium.** Every decision — typography, easing, lighting, spacing — should feel intentional and cinematic, not templated.
+
+---
+
+## 17. ASSET DECISIONS (updated per session)
+
+| Asset | Decision |
+|---|---|
+| Nebula background | `public/assets/nebula.mp4` — loaded as VideoTexture in R3F. Must be compressed to ≤5MB before deploy. |
+| Island | `public/assets/island.glb` — Draco-compressed GLB. Must be ≤8MB. Emissive cyan/pink veins added in Three.js code, not baked. |
+| Intro engine | Switched from GSAP 2D canvas to **R3F Points + postprocessing Bloom** for particle burst. Looks dramatically better. |
+
+---
+
+## 18. HOW TO USE THIS FILE IN NEW CHATS
 
 Start every new chat with:
 
@@ -732,4 +752,4 @@ Then paste the full contents of this file. The AI will have complete context and
 
 ---
 
-*Master instruction file complete. Last updated: Day 0 (pre-coding). Update the "completed" checkboxes as each day finishes.*
+*Master instruction file. Last updated: Day 3 complete, starting Day 4. Update the "completed" checkboxes as each day finishes.*

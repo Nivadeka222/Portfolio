@@ -4,7 +4,6 @@ const IntroContext = createContext(null)
 
 export function IntroProvider({ children }) {
   const [introComplete, setIntroComplete] = useState(false)
-
   return (
     <IntroContext.Provider value={{ introComplete, setIntroComplete }}>
       {children}

@@ -1,109 +1,70 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useMemo } from 'react'
 import { useGLTF, useAnimations } from '@react-three/drei'
 import { SkeletonUtils } from 'three-stdlib'
 import * as THREE from 'three'
 
-// Material color tokens
-const COLORS = {
-  WHITE_PANELS:  '#F8F4FF',  // pearl white — dominant suit
-  DARK_JOINTS:   '#1A1A2E',  // near black — joints/gaps
-  WING_PINK:     '#FFB7C5',  // sakura pink — wings only
-  WING_CYAN:     '#A8F0FF',  // soft cyan — wing glow strips
-}
-
-// Mesh name patterns → color assignment
-// Adjust these patterns to match your actual GLB mesh names from Blender.
-// The fallback logic handles anything not explicitly matched.
-function getMaterialForMesh(meshName) {
-  const name = meshName.toLowerCase()
-
-  if (name.includes('wing')) {
-    // Wing glow strips get cyan; main wing surfaces get pink
-    if (name.includes('glow') || name.includes('strip') || name.includes('tip')) {
-      return { color: COLORS.WING_CYAN, emissive: COLORS.WING_CYAN, emissiveIntensity: 0.4 }
-    }
-    return { color: COLORS.WING_PINK, emissive: '#FF6B8A', emissiveIntensity: 0.08 }
-  }
-
-  if (
-    name.includes('joint') ||
-    name.includes('gap') ||
-    name.includes('dark') ||
-    name.includes('black') ||
-    name.includes('secondary')
-  ) {
-    return { color: COLORS.DARK_JOINTS, emissive: '#000000', emissiveIntensity: 0 }
-  }
-
-  // Default: pearl white armor panels
-  return { color: COLORS.WHITE_PANELS, emissive: '#C9B8FF', emissiveIntensity: 0.04 }
-}
-
 /**
- * NovaModel
+ * Assigns material based on mesh name. Uses the same proven pattern as
+ * Hero.jsx / Contact.jsx: white body (#F8F4FF), dark joints (#1A1A2E).
+ * Substring matching kept for 'joint','gap','black','dark','secondary'
+ * which covers most Blender/Mixamo exports. Everything else gets white.
  *
- * Props:
- *   animationName — GLB file stem to load, e.g. 'nova_idle', 'nova_wave', 'nova_point', 'nova_fly'
- *                   File must be at /assets/nova/{animationName}.glb
- *   scale         — Three.js scale (default [1,1,1])
- *   position      — Three.js position (default [0,0,0])
+ * NOTE: console.log kept intentionally — check devtools for actual mesh
+ * names and refine the matching logic if needed.
  */
+function getMaterial(meshName, opacity = 1) {
+  const n = meshName.toLowerCase()
+  const isDark =
+    n.includes('joint') || n.includes('gap') ||
+    n.includes('black') || n.includes('dark') || n.includes('secondary')
+
+  return new THREE.MeshStandardMaterial({
+    color: isDark ? '#1A1A2E' : '#F8F4FF',
+    emissive: isDark ? '#000000' : '#C9B8FF',
+    emissiveIntensity: isDark ? 0 : 0.04,
+    roughness: 0.45,
+    metalness: 0.15,
+    envMapIntensity: 0.8,
+    transparent: opacity < 1,
+    opacity,
+  })
+}
+
 export default function NovaModel({
   animationName = 'nova_idle',
-  scale = [1, 1, 1],
   position = [0, -1.2, 0],
+  scale = [1, 1, 1],
+  opacity = 1,
 }) {
-  const gltfPath = `/assets/nova/${animationName}.glb`
-  const { scene, animations } = useGLTF(gltfPath)
-
-  // Clone scene so multiple instances don't share skeleton state
-  const clonedScene = useRef(null)
-  if (!clonedScene.current) {
-    clonedScene.current = SkeletonUtils.clone(scene)
-  }
-
+  const { scene, animations } = useGLTF(`/assets/nova/${animationName}.glb`)
+  const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene])
   const groupRef = useRef()
-  const { actions, names } = useAnimations(animations, clonedScene.current)
+  const { actions, names } = useAnimations(animations, cloned)
 
-  // Apply materials
+  // Apply materials — rerun when opacity changes
   useEffect(() => {
-    clonedScene.current.traverse(node => {
+    cloned.traverse(node => {
       if (!node.isMesh) return
-
-      const { color, emissive, emissiveIntensity } = getMaterialForMesh(node.name)
-
-      node.material = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(color),
-        emissive: new THREE.Color(emissive),
-        emissiveIntensity,
-        roughness: 0.75,
-        metalness: 0.15,
-      })
-
-      node.castShadow = true
+      console.log('MESH NAME:', node.name)
+      node.material = getMaterial(node.name, opacity)
+      node.castShadow = false
       node.receiveShadow = false
     })
-  }, [animationName])
+  }, [cloned, animationName, opacity])
 
-  // Play animation
   useEffect(() => {
     if (!names.length) return
     const action = actions[names[0]]
-    if (action) {
-      action.reset().fadeIn(0.4).play()
-    }
-    return () => {
-      if (action) action.fadeOut(0.4)
-    }
+    if (action) action.reset().fadeIn(0.4).play()
+    return () => { if (action) action.fadeOut(0.3) }
   }, [actions, names])
 
   return (
     <group ref={groupRef} position={position} scale={scale}>
-      <primitive object={clonedScene.current} />
+      <primitive object={cloned} />
     </group>
   )
 }
 
-// Preload common GLBs
 useGLTF.preload('/assets/nova/nova_idle.glb')
 useGLTF.preload('/assets/nova/nova_wave.glb')
